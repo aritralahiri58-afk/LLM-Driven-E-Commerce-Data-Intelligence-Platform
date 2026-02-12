@@ -1,0 +1,52 @@
+Architecture Diagram: 
+                        ┌─────────────────────────┐
+                        │   Data Generation       │
+                        │  (Users, Products,      │
+                        │   Sales - JSON)         │
+                        └────────────┬────────────┘
+                                     │
+                                     ▼
+                        ┌─────────────────────────┐
+                        │   S3 Bronze Layer       │
+                        │ Raw JSON (Partitioned)  │
+                        └────────────┬────────────┘
+                                     │
+                                     ▼
+                        ┌─────────────────────────┐
+                        │ AWS Glue (Spark)        │
+                        │ Bronze → Silver         │
+                        │ - Schema enforcement    │
+                        │ - Deduplication         │
+                        └────────────┬────────────┘
+                                     │
+                                     ▼
+                        ┌─────────────────────────┐
+                        │ AWS Glue (Spark)        │
+                        │ Silver → Gold           │
+                        │ - Aggregations          │
+                        │ - Business metrics      │
+                        └────────────┬────────────┘
+                                     │
+                                     ▼
+                        ┌─────────────────────────┐
+                        │ Python LLM Service      │
+                        │ - Prompt generation     │
+                        │ - OpenAI API call       │
+                        └────────────┬────────────┘
+                                     │
+                                     ▼
+                        ┌─────────────────────────┐
+                        │ S3 LLM Insights         │
+                        │ (Natural-language       │
+                        │  business summaries)    │
+                        └─────────────────────────┘
+
+
+
+
+Airflow DAG (Daily Schedule)
+        │
+        ├── ingest_to_bronze
+        ├── glue_bronze_to_silver
+        ├── glue_silver_to_gold
+        └── generate_llm_insights

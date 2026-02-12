@@ -1,0 +1,5 @@
+{
+  "product_id": "string",
+  "category": "string",
+  "price": "double"
+}
